@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#11131b" />
+    <meta
+      name="description"
+      content="透過 MediaPipe 手部追蹤，在手機瀏覽器裡演奏虛擬鋼琴。"
+    />
+    <title>空氣鋼琴 · Air Piano</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://storage.googleapis.com" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="空氣鋼琴首頁">
+          <span class="brand-mark" aria-hidden="true">♪</span>
+          <span>空氣鋼琴<span class="brand-en">AIR PIANO</span></span>
+        </a>
+        <span class="live-badge"><span class="live-dot"></span>即時演奏</span>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">YOUR CAMERA, YOUR INSTRUMENT</p>
+          <h1 id="page-title">讓雙手，<span>彈出音樂。</span></h1>
+          <p class="subtitle">將手指移入鏡頭中的演奏區，開始你的空氣鋼琴。</p>
+        </div>
+        <button id="camera-button" class="camera-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7.5h3l1.4-2h7.2l1.4 2h3A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+          <span id="camera-button-label">啟動相機</span>
+        </button>
+      </section>
+
+      <section class="studio" aria-label="手部追蹤演奏區">
+        <div class="camera-panel">
+          <video id="camera" autoplay playsinline muted></video>
+          <canvas id="camera-overlay" aria-label="即時手部追蹤畫面"></canvas>
+          <div class="camera-empty" id="camera-empty">
+            <div class="camera-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <rect x="7" y="13" width="34" height="25" rx="5" />
+                <path d="m18 13 3-5h7l3 5" />
+                <circle cx="24" cy="25" r="7" />
+              </svg>
+            </div>
+            <strong>準備好讓雙手入鏡了嗎？</strong>
+            <span>點擊「啟動相機」，允許瀏覽器使用相機</span>
+          </div>
+          <div class="camera-topline">
+            <span class="camera-label"><span class="live-dot"></span>手部追蹤</span>
+            <span class="tracking-state" id="tracking-state">尚未啟動</span>
+          </div>
+          <div class="play-zone" aria-hidden="true">
+            <span>在這條線下方彈奏</span>
+            <div class="play-zone-line"></div>
+          </div>
+          <div class="camera-bottomline">
+            <span id="hand-state">等待相機啟動</span>
+            <span class="camera-flip-hint">畫面已鏡像</span>
+          </div>
+        </div>
+
+        <aside class="guide-panel">
+          <div class="guide-heading">
+            <span class="guide-icon" aria-hidden="true">✳</span>
+            <div>
+              <h2>開始演奏</h2>
+              <p>只要三個簡單步驟</p>
+            </div>
+          </div>
+          <ol class="steps">
+            <li><span>01</span><p>啟動相機，讓手掌完整入鏡</p></li>
+            <li><span>02</span><p>伸出手指，移到畫面下方演奏區</p></li>
+            <li><span>03</span><p>離開演奏區再移入，可再次觸發音符</p></li>
+          </ol>
+          <div class="now-playing">
+            <span class="playing-caption">現在演奏</span>
+            <div class="note-display">
+              <span id="note-name" class="note-name">—</span>
+              <span id="note-hint" class="note-hint">等待第一個音符</span>
+            </div>
+          </div>
+          <div class="privacy-note">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="4" y="9" width="12" height="9" rx="2" />
+              <path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3" />
+            </svg>
+            <span>手部辨識於你的裝置上即時進行，不會儲存影像。</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="keyboard-panel" aria-label="虛擬鋼琴鍵盤">
+        <div class="keyboard-heading">
+          <div>
+            <h2>虛擬鋼琴 <span>C 大調</span></h2>
+            <p>也可以直接點擊琴鍵試彈</p>
+          </div>
+          <span class="octave-label">C4 — C5</span>
+        </div>
+        <div class="keyboard" id="keyboard">
+          <button class="key white-key" type="button" data-note="C4" aria-label="C4，Do">
+            <span>C4</span>
+          </button>
+          <button class="key white-key" type="button" data-note="D4" aria-label="D4，Re">
+            <span>D4</span>
+          </button>
+          <button class="key white-key" type="button" data-note="E4" aria-label="E4，Mi">
+            <span>E4</span>
+          </button>
+          <button class="key white-key" type="button" data-note="F4" aria-label="F4，Fa">
+            <span>F4</span>
+          </button>
+          <button class="key white-key" type="button" data-note="G4" aria-label="G4，Sol">
+            <span>G4</span>
+          </button>
+          <button class="key white-key" type="button" data-note="A4" aria-label="A4，La">
+            <span>A4</span>
+          </button>
+          <button class="key white-key" type="button" data-note="B4" aria-label="B4，Si">
+            <span>B4</span>
+          </button>
+          <button class="key white-key" type="button" data-note="C5" aria-label="C5，高音 Do">
+            <span>C5</span>
+          </button>
+          <div class="black-keys" aria-hidden="true">
+            <span class="key black-key" style="--key-position: 1"></span>
+            <span class="key black-key" style="--key-position: 2"></span>
+            <span class="key black-key" style="--key-position: 4"></span>
+            <span class="key black-key" style="--key-position: 5"></span>
+            <span class="key black-key" style="--key-position: 6"></span>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>用一點想像力，彈出你的旋律。</span>
+        <span>由 MediaPipe Hands 驅動</span>
+      </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
